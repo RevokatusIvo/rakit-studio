@@ -10,10 +10,12 @@
   },
   "scripts": {
     "dev": "node scripts/run.mjs dev",
+    "dev:subscriptions": "node scripts/run.mjs dev --local-subscriptions",
     "build": "node scripts/run.mjs build",
     "start": "node scripts/run.mjs start",
+    "start:subscriptions": "node scripts/run.mjs start --local-subscriptions",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/*.test.ts",
+    "test": "node scripts/test.mjs",
     "cli": "tsx cli/index.ts",
     "test:production": "node scripts/test-production.mjs",
     "test:e2e": "playwright test"

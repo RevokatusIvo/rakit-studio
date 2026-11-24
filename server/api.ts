@@ -49,6 +49,7 @@ import { templates } from "../lib/templates";
 import type { DocKind, Stage } from "../lib/types";
 import { extractDocument } from "./references";
 import { starterCatalog, starterZip } from "./starters";
+import { assertLocalOwner, assertLocalRequest, agentStatus } from "./local-agents";
 
 const stageSchema = z.enum([
   "clarify",
@@ -208,6 +209,16 @@ async function routeApi(request: Request): Promise<Response> {
       }
     }
     const user = authenticate(request);
+    const modelForRequest = (providerId: string) => {
+      const provider = getProvider(user.id, providerId);
+      if (provider.localAgent) assertLocalRequest(request);
+      return provider;
+    };
+    if (root === "subscriptions" && method === "POST") {
+      assertLocalRequest(request);
+      assertLocalOwner(user.id);
+      return json(await Promise.all([agentStatus("codex"), agentStatus("claude-code")]));
+    }
     if (root === "settings") {
       if (method === "GET") {
         const row = db()
@@ -241,10 +252,13 @@ async function routeApi(request: Request): Promise<Response> {
     }
     if (root === "providers") {
       if (method === "GET") return json(listProviders(user.id));
-      if (method === "POST" && !id)
-        return json(saveProvider(user.id, await body(request)));
+      if (method === "POST" && !id) {
+        const input = await body(request);
+        if (input.localAgent) assertLocalRequest(request);
+        return json(saveProvider(user.id, input));
+      }
       if (id && method === "DELETE") {
-        getProvider(user.id, id);
+        modelForRequest(id);
         db()
           .prepare("DELETE FROM providers WHERE id=? AND user_id=?")
           .run(id, user.id);
@@ -266,7 +280,7 @@ async function routeApi(request: Request): Promise<Response> {
         return json({ ok: true });
       }
       if (id && action === "test" && method === "POST") {
-        const p = getProvider(user.id, id);
+        const p = modelForRequest(id);
         p.maxTokens = 64;
         const result = await callModel(
           p,
@@ -508,7 +522,7 @@ async function routeApi(request: Request): Promise<Response> {
           providerId,
           "Pilih model di Pengaturan, atau gunakan mode manual.",
         );
-        const provider = getProvider(user.id, providerId);
+        const provider = modelForRequest(providerId);
         const ws = workspace(user.id, id);
         if (input.stage === "tasks")
           requireValue(
@@ -588,7 +602,7 @@ async function routeApi(request: Request): Promise<Response> {
           409,
         );
         const models = input.providerIds.map((modelId) =>
-          getProvider(user.id, modelId),
+          modelForRequest(modelId),
         );
         const prompt = makePrompt(
           "chat",

@@ -25,6 +25,12 @@ heuristic. Review context before --confirm and never put production credentials
 into project documents, reference images or source snippets.
 
 Tests use fake keys/local fixtures and do not certify every live model/provider.
+The opt-in local subscription connector starts the operator's official Codex or
+Claude Code executable in a new temporary directory. It is restricted to the first
+Rakit account and same-origin loopback browser requests, disables model tool/config
+integrations, and never returns native auth output. Do not expose this connector
+through a reverse proxy. CLI credentials stay managed by their native applications;
+Rakit's account boundary is not an OS sandbox. See docs/SUBSCRIPTIONS.md.
 No generated shell commands are executed by the application. Keep dependencies
 patched, back up data regularly and revoke agent tokens when no longer needed.
 

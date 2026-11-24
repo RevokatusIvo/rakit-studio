@@ -57,6 +57,14 @@ status or prototype changes. A regression test covers this behavior.
 
 ## Model execution
 
+Optional local subscription connectors (`server/local-agents.ts`) run the
+unmodified official Codex/Claude Code CLI with the OS user's existing subscription
+login. They use bounded stdin/stdout, fresh temporary working directories and
+tool/config restrictions. They require an operator opt-in, the first Rakit owner,
+and same-origin loopback requests. No native credential file is parsed or copied.
+This local integration is separate from the HTTP API adapters and is not enabled
+for hosted/multiuser deployments. See SUBSCRIPTIONS.md for setup and limitations.
+
 Prompts include brief/answers, latest document versions, task state, bounded text
 references and relevant recent discussion. Images are separately opt-in, bounded
 to four. No server tools or arbitrary code execution are offered to the model.

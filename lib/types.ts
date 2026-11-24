@@ -4,6 +4,7 @@ export type ProviderType =
   | "gemini"
   | "compatible"
   | "ollama";
+export type LocalAgent = "codex" | "claude-code";
 export type Stage =
   | "clarify"
   | "prd"
@@ -30,6 +31,9 @@ export type Provider = {
   apiStyle?: "responses" | "chat";
   tokenField?: "max_tokens" | "max_completion_tokens";
   extraBody?: Record<string, unknown>;
+  localAgent?: LocalAgent;
+  /** Server-only: never accepted from a provider form. */
+  localOwnerId?: string;
 };
 export type Question = { id: string; question: string; answer: string };
 export type Project = {

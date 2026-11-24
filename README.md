@@ -10,15 +10,20 @@ Rakit adalah workspace open-source, self-hosted, dan BYO-model untuk mengubah br
 
 | Mode | Perlu API key? | Cara kerja |
 | --- | --- | --- |
+| **Subscription** | Tidak | Codex / Claude Code resmi memakai login subscription lokal; hasil masuk otomatis. |
 | **Manual** | Tidak | Rakit membuat prompt → copy ke ChatGPT/Claude/model apa pun → paste jawaban kembali ke Rakit. |
 | **API provider** | Ya | Rakit memanggil API resmi Anthropic, OpenAI, Gemini, atau endpoint OpenAI-compatible. |
 | **Model lokal** | Tidak | Rakit memanggil Ollama di komputer sendiri, misalnya `http://localhost:11434`. |
 
-### Penting: subscription chat bukan API
+### Pakai subscription ChatGPT / Claude
 
-Subscription ChatGPT/Claude biasanya memberi akses ke aplikasi chat, bukan otomatis akses API untuk aplikasi lain. Rakit tidak bisa memakai login subscription atau password chat sebagai API key.
+1. Install [Codex CLI](https://developers.openai.com/codex/cli) atau [Claude Code](https://code.claude.com/docs/en/setup).
+2. Login lewat terminal: `codex login` untuk ChatGPT, `claude auth login` untuk Claude.
+3. Jalankan Rakit dengan `npm run dev:subscriptions` (Node 24 direkomendasikan).
+4. Buka **Model & API → Pakai subscription → Periksa koneksi → Gunakan subscription**.
+5. Pilih koneksi itu pada **Model per tahap**, lalu generate seperti biasa.
 
-Kalau tidak mau membayar API, gunakan **Mode manual** atau **Ollama**. Kalau ingin Rakit memanggil model otomatis, gunakan API key/provider yang memang menyediakan endpoint API. Detail adapter ada di [docs/PROVIDERS.md](docs/PROVIDERS.md).
+Konektor ini memakai CLI resmi di komputer sendiri, mengikuti kuota plan, tanpa API key tambahan. Model `default` mengikuti CLI. Hanya pemilik pertama instance yang dapat memakai login lokal; konektor mendukung teks dan localhost. [Setup, batasan, dan troubleshooting](docs/SUBSCRIPTIONS.md). API provider tetap tersedia sebagai pilihan terpisah.
 
 ## Mulai dalam 5 menit
 

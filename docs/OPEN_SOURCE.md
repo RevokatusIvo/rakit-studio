@@ -37,7 +37,7 @@ npm run test:production
 
 Open **Model & API → Tambah model** and enter the provider, model ID, base URL and your own API key when required. Keys are encrypted server-side and are never intended for commits, exports or client-side storage. Read [PROVIDERS.md](PROVIDERS.md) for protocol details and [SECURITY.md](../SECURITY.md) before exposing an instance beyond loopback.
 
-Chat subscriptions and API access are separate paths. A ChatGPT/Claude-style subscription normally cannot be used by pasting the chat login or password into Rakit. Without an API key, use manual mode: copy Rakit's prompt into the chat app and paste the complete answer back. Ollama is the no-key automated option for a local model.
+Local subscription connectors run the unmodified official Codex and Claude Code CLIs using each CLI's own sign-in. Start with `npm run dev:subscriptions`, then connect in Model & API. Rakit does not collect subscription tokens or implement a Claude.ai OAuth proxy. See [SUBSCRIPTIONS.md](SUBSCRIPTIONS.md) for the setup and local-owner restrictions. API adapters, manual mode and Ollama remain available independently.
 
 Manual mode is a first-class path: copy the generated prompt to the model or coding agent you already use, then import the complete response. This keeps the app useful without making provider calls from the repository.
 

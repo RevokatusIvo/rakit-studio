@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import type { Provider, ProviderType, Stage } from "../lib/types";
 import { api, CopyButton, Empty, Field, Modal, Spinner } from "./ui";
+import SubscriptionConnections from "./SubscriptionConnections";
 const stages: [Stage, string][] = [
   ["clarify", "Klarifikasi"],
   ["prd", "PRD"],
@@ -94,13 +95,14 @@ export default function Settings({
         <div>
           <strong>Satu workspace, banyak kemungkinan.</strong>
           <p>
-            Pakai API key sendiri atau model lokal. Key dienkripsi di server dan
+            Pakai subscription lewat CLI resmi di komputer sendiri, API key, atau model lokal. Key dienkripsi di server dan
             tidak disertakan dalam ekspor proyek. Biaya model mengikuti
             providermu.
           </p>
         </div>
         <span className="badge neutral">BYOK</span>
       </div>
+      <SubscriptionConnections models={models} onSaved={async () => { await load(); onChanged(); notify("Model subscription tersimpan."); }} />
       {error && (
         <p className="error-banner" role="alert">
           {error}
@@ -138,6 +140,7 @@ export default function Settings({
                   </div>
                   <button
                     className="icon-button"
+                    disabled={!!p.localAgent}
                     aria-label={`Edit ${p.name}`}
                     onClick={() => setEditing(p)}
                   >
@@ -145,10 +148,10 @@ export default function Settings({
                   </button>
                 </div>
                 <code>{p.model}</code>
-                <div className="provider-url">{p.baseUrl}</div>
+                <div className="provider-url">{p.localAgent ? "Subscription · CLI resmi lokal" : p.baseUrl}</div>
                 <footer>
                   <span>
-                    {p.hasKey ? (
+                    {p.localAgent ? "Login dikelola CLI resmi" : p.hasKey ? (
                       <>
                         <ShieldCheck size={14} />
                         Key tersimpan

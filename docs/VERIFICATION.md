@@ -1,5 +1,14 @@
 # Verification record
 
+## Local subscription connector update — 24 November 2026
+
+- Node 24.22.3 / Windows: typecheck and production build passed; 36 unit/API tests passed (including 5 subscription tests).
+- Production smoke: all 8 planning stages, provider fixtures, history, exports, restore and authenticated CLI passed. No live provider call in the default automated suite.
+- Playwright: full existing planning journey plus both subscription connection cards, real provider saves, stage mapping persistence and mobile overflow passed. Login status was intercepted with fixtures; browser tests did not consume subscriptions. Windows reserved port 4173 could not bind; `RAKIT_TEST_PORT=12168` was used.
+- Separate opt-in live smoke: Codex 0.162.1, existing ChatGPT subscription, synthetic connectivity prompt returned `RAKIT_SUBSCRIPTION_OK`. No API key supplied.
+- Claude Code 2.1.296: existing subscription login was detected, but live generation failed with native OAuth refresh/expired-token errors (401). Fresh Claude subscription inference remains **unverified until the operator reauthenticates** with `claude auth login`. The fixture adapter/UI path passed. No credential file was edited or deleted.
+- This update uses the unmodified native CLIs, not embedded ChatGPT/Claude OAuth. Local owner/loopback only; text only; Docker and remote multiuser usage are outside this connector's support.
+
 Verified on **24 November 2026**, Windows x64, Node **24.22.3**. This records
 observed behavior and its limits rather than treating generated documents as a
 finished client website.

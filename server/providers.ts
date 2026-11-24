@@ -4,6 +4,7 @@ import { isIP } from "node:net";
 import { db, seal, uid, unseal } from "./db";
 import { AppError, requireValue } from "./errors";
 import type { Provider } from "../lib/types";
+import { assertLocalOwner, callLocalAgent } from "./local-agents";
 
 export const providerSchema = z.object({
   id: z.string().max(100).optional(),
@@ -25,6 +26,7 @@ export const providerSchema = z.object({
     .default("2026-10-21"),
   workspaceId: z.string().max(150).optional(),
   extraBody: z.record(z.string(), z.unknown()).default({}),
+  localAgent: z.enum(["codex", "claude-code"]).optional(),
 });
 export function listProviders(userId: string): Provider[] {
   return (
@@ -46,11 +48,22 @@ export function getProvider(userId: string, id: string): Provider {
     "Pilih dan konfigurasi model terlebih dahulu di Pengaturan.",
     400,
   );
-  return { ...JSON.parse(row.config), id: row.id, apiKey: unseal(row.secret) };
+  const config = JSON.parse(row.config);
+  if (config.localAgent) assertLocalOwner(userId);
+  return { ...config, id: row.id, apiKey: unseal(row.secret),
+    ...(config.localAgent ? { localOwnerId: userId } : {}) };
 }
 export function saveProvider(userId: string, raw: unknown) {
   const parsed = providerSchema.parse(raw);
   const { apiKey, clearKey, ...config } = parsed;
+  if (config.localAgent) {
+    assertLocalOwner(userId);
+    requireValue(!apiKey && !Object.keys(config.extraBody).length,
+      "Koneksi subscription memakai login CLI resmi, tanpa key atau parameter API.");
+    requireValue(config.type === (config.localAgent === "codex" ? "openai" : "anthropic"),
+      "Provider subscription tidak sesuai dengan CLI.");
+    requireValue(config.baseUrl === "http://localhost", "Base URL koneksi CLI harus http://localhost.");
+  }
   const id = config.id || uid();
   const existing = db()
     .prepare("SELECT user_id,secret FROM providers WHERE id=?")
@@ -86,7 +99,7 @@ export function saveProvider(userId: string, raw: unknown) {
     !Object.keys(config.extraBody).some((key) => forbidden.includes(key)),
     "Extra parameters tidak boleh mengganti model, pesan, tools atau instruksi.",
   );
-  const secret = clearKey ? "" : apiKey ? seal(apiKey) : existing?.secret || "";
+  const secret = config.localAgent || clearKey ? "" : apiKey ? seal(apiKey) : existing?.secret || "";
   db()
     .prepare(
       "INSERT INTO providers VALUES(?,?,?,?) ON CONFLICT(id) DO UPDATE SET config=excluded.config,secret=excluded.secret",
@@ -352,6 +365,7 @@ export async function callModel(
   signal?: AbortSignal,
   transport: typeof fetch = fetch,
 ): Promise<ModelResult> {
+  if (provider.localAgent) return callLocalAgent(provider, system, messages, signal);
   const spec = buildModelRequest(provider, system, messages);
   if (transport === fetch) await validateEndpoint(spec.url);
   const timeout = AbortSignal.timeout(180_000);
