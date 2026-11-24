@@ -1,0 +1,15 @@
+services:
+  rakit:
+    build: .
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - rakit-data:/app/data
+    environment:
+      RAKIT_ALLOW_SIGNUP: "false"
+      RAKIT_LOCAL_PROVIDER_HOSTS: "localhost,127.0.0.1,[::1],host.docker.internal"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+volumes:
+  rakit-data:

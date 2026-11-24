@@ -1,0 +1,14 @@
+node_modules
+dist
+.next
+.vinext
+.rakit
+next-env.d.ts
+.git
+.env
+.env.*
+data
+work
+test-results
+playwright-report
+*.log

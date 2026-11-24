@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.next/
+.vite/
+.vinext/
+.rakit/
+next-env.d.ts
+.env
+.env.*
+!.env.example
+data/
+test-results/
+playwright-report/
+coverage/
+*.log
+.DS_Store
+work/
