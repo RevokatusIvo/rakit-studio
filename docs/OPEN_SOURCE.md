@@ -16,7 +16,7 @@ Rakit Studio is a self-hosted planning workspace for freelance web projects. It 
 Requirements: Node.js 22.13 or newer (Node 24 LTS is recommended).
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/RevokatusIvo/rakit-studio.git
 cd rakit-studio
 npm ci
 npm run dev

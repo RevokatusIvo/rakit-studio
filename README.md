@@ -28,8 +28,8 @@ For a maintainer-oriented overview, contribution workflow and release boundaries
 Requires **Node.js 22.13+**; **Node 24 LTS** is recommended. Windows, macOS and Linux are supported by the source. The current verification environment is Windows with Node 24; see [verification](docs/VERIFICATION.md) for the exact checks performed.
 
 ```bash
-git clone <YOUR_REPOSITORY_URL>
-cd rakit
+git clone https://github.com/RevokatusIvo/rakit-studio.git
+cd rakit-studio
 npm ci
 npm run dev
 ```
